@@ -14,7 +14,7 @@
 
   const keys = { left:false, right:false, jump:false };
   let running = false, camera = 0, score = 0, lives = 3, collected = 0;
-  let lastTime = 0, jumpQueued = false, worldWidth = 3400;
+  let lastTime = 0, jumpQueued = false, worldWidth = 3400, soundEnabled = true, audioContext = null, elapsed = 0;
   const gravity = 1900;
   const player = { x:75, y:350, w:34, h:46, vx:0, vy:0, grounded:false, invulnerable:0, facing:1 };
   let platforms = [], coins = [], enemies = [], particles = [], goal = {x:3250,y:220,w:22,h:240};
@@ -33,6 +33,30 @@
     enemies = [560,900,1450,2020,2510,3020].map((x,i)=>({x,y:428,w:34,h:34,vx:i%2? -65:65,alive:true,home:x}));
   }
   buildWorld();
+
+  function playTone(freq=520, duration=.09, type='sine') {
+    if (!soundEnabled) return;
+    try {
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = freq;
+      gain.gain.setValueAtTime(.045, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.start(); oscillator.stop(audioContext.currentTime + duration);
+    } catch (_) {}
+  }
+  const soundButton = document.getElementById('sound-btn');
+  soundButton.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundButton.classList.toggle('muted', !soundEnabled);
+    soundButton.textContent = soundEnabled ? '♫' : '♪';
+    soundButton.title = soundEnabled ? 'Som ligado' : 'Som desligado';
+    if (soundEnabled) playTone(660, .12);
+  });
 
   function resetGame() {
     score=0; lives=3; collected=0; camera=0;
@@ -73,10 +97,11 @@
   }
 
   function update(dt) {
+    elapsed += dt;
     const speed=270;
     player.vx=(keys.right?speed:0)-(keys.left?speed:0);
     if(player.vx!==0)player.facing=Math.sign(player.vx);
-    if(jumpQueued&&player.grounded){player.vy=-690;player.grounded=false;burst(player.x+player.w/2,player.y+player.h,'#ffffff',4);}
+    if(jumpQueued&&player.grounded){player.vy=-690;player.grounded=false;burst(player.x+player.w/2,player.y+player.h,'#ffffff',4);playTone(360,.1,'triangle');}
     jumpQueued=false;
     player.vy+=gravity*dt;
     player.x+=player.vx*dt;
@@ -90,13 +115,13 @@
     if(player.y>H+100){hurt();player.y=350;player.x=Math.max(40,player.x-100);}
     if(player.invulnerable>0)player.invulnerable-=dt;
 
-    for(const c of coins){if(!c.taken&&rects(player,{x:c.x-10,y:c.y-10,w:20,h:20})){c.taken=true;collected++;score+=10;updateUI();burst(c.x,c.y,'#ffd84f',7);}}
+    for(const c of coins){if(!c.taken&&rects(player,{x:c.x-10,y:c.y-10,w:20,h:20})){c.taken=true;collected++;score+=10;updateUI();burst(c.x,c.y,'#ffd84f',9);playTone(760,.09);}}
     for(const en of enemies){
       if(!en.alive)continue;
       en.x+=en.vx*dt;
       if(Math.abs(en.x-en.home)>95)en.vx*=-1;
       if(rects(player,en)){
-        if(player.vy>80&&player.y+player.h-en.y<23){en.alive=false;player.vy=-420;score+=50;burst(en.x+16,en.y,'#9ce36a',12);}
+        if(player.vy>80&&player.y+player.h-en.y<23){en.alive=false;player.vy=-420;score+=50;burst(en.x+16,en.y,'#9ce36a',12);playTone(210,.12,'square');}
         else hurt();
       }
     }
@@ -111,7 +136,7 @@
     const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65cafa');sky.addColorStop(1,'#c4f2ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     // Sol e nuvens em camadas para criar profundidade.
     ctx.fillStyle='#ffe783';ctx.beginPath();ctx.arc(790,95,42,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<9;i++){const x=((i*390-camera*.22)%(W+180)+W+180)%(W+180)-80;const y=75+(i%3)*65;ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.arc(x+25,y-10,29,0,Math.PI*2);ctx.arc(x+55,y,21,0,Math.PI*2);ctx.fill();}
+    for(let i=0;i<9;i++){const x=((i*390-camera*.22+elapsed*5)%(W+180)+W+180)%(W+180)-80;const y=75+(i%3)*65;ctx.fillStyle='#ffffffdd';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.arc(x+25,y-10,29,0,Math.PI*2);ctx.arc(x+55,y,21,0,Math.PI*2);ctx.fill();}
     for(let i=0;i<7;i++){const x=i*210-camera*.42;ctx.fillStyle=i%2?'#8bd6a5':'#76c99b';ctx.beginPath();ctx.moveTo(x-30,470);ctx.quadraticCurveTo(x+70,260+(i%3)*45,x+190,470);ctx.fill();}
   }
   function drawWorld(){
