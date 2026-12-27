@@ -2,6 +2,10 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
+  // Renderização em resolução reduzida: o navegador amplia sem suavizar os pixels.
+  canvas.width = 480; canvas.height = 270;
+  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
   const ui = {
     coins: document.getElementById('coins'),
     lives: document.getElementById('lives'),
@@ -135,13 +139,46 @@
     if(rects(player,goal)){running=false;showOverlay('VOCÊ VENCEU!','Você chegou à bandeira! Moedas: '+collected+' · Pontuação: '+score,'JOGAR NOVAMENTE');}
   }
 
-  function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+  function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
   function drawBackground(){
-    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65cafa');sky.addColorStop(1,'#c4f2ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-    // Sol e nuvens em camadas para criar profundidade.
-    ctx.fillStyle='#ffe783';ctx.beginPath();ctx.arc(790,95,42,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<9;i++){const x=((i*390-camera*.22+elapsed*5)%(W+180)+W+180)%(W+180)-80;const y=75+(i%3)*65;ctx.fillStyle='#ffffffdd';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.arc(x+25,y-10,29,0,Math.PI*2);ctx.arc(x+55,y,21,0,Math.PI*2);ctx.fill();}
-    for(let i=0;i<7;i++){const x=i*210-camera*.42;ctx.fillStyle=i%2?'#8bd6a5':'#76c99b';ctx.beginPath();ctx.moveTo(x-30,470);ctx.quadraticCurveTo(x+70,260+(i%3)*45,x+190,470);ctx.fill();}
+    // Céu em faixas de cor, nuvens em blocos e montanhas escalonadas.
+    ctx.fillStyle='#68c9f2';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#8bdcf4';ctx.fillRect(0,0,W,145);
+    ctx.fillStyle='#b9eff5';ctx.fillRect(0,145,W,115);
+    // Sol quadrado estilo 16-bit.
+    ctx.fillStyle='#f5a83d';ctx.fillRect(754,55,88,88);
+    ctx.fillStyle='#ffe58a';ctx.fillRect(766,43,64,12);ctx.fillRect(766,143,64,12);
+    ctx.fillRect(742,67,12,64);ctx.fillRect(842,67,12,64);
+    ctx.fillStyle='#fff0ad';ctx.fillRect(778,67,40,64);
+    // Nuvens em pixels.
+    for(let i=0;i<8;i++){
+      const x=((i*390-camera*.22+elapsed*5)%(W+180)+W+180)%(W+180)-80;
+      const y=72+(i%3)*57;
+      ctx.fillStyle='#eafcff';ctx.fillRect(Math.floor(x/12)*12,y,60,18);
+      ctx.fillRect(Math.floor(x/12)*12+12,y-12,36,12);
+      ctx.fillRect(Math.floor(x/12)*12+24,y+18,24,6);
+      ctx.fillStyle='#b4e8f0';ctx.fillRect(Math.floor(x/12)*12,y+18,48,6);
+    }
+    // Montanhas em degraus, com duas camadas de profundidade.
+    for(let i=0;i<9;i++){
+      const x=i*150-camera*.38;
+      const base=460, peak=265+(i%3)*35;
+      ctx.fillStyle=i%2?'#5ba98b':'#4b9d82';
+      for(let row=0;row<12;row++){
+        const yy=peak+row*16;
+        const half=20+row*12;
+        ctx.fillRect(x+70-half,yy,half*2,16);
+      }
+      ctx.fillStyle='#a4d88a';
+      ctx.fillRect(x+52,peak+65,24,12);
+      ctx.fillRect(x+38,peak+77,48,12);
+    }
+    // Silhuetas de pinheiros no horizonte.
+    for(let i=0;i<16;i++){
+      const x=i*95-camera*.55;
+      ctx.fillStyle='#347d70';ctx.fillRect(x+18,395,12,75);
+      ctx.fillRect(x,365,48,22);ctx.fillRect(x+8,345,32,22);ctx.fillRect(x+15,327,18,20);
+    }
   }
   function drawWorld(){
     ctx.save();ctx.translate(-camera,0);
@@ -153,15 +190,15 @@
     // Bandeira de chegada
     ctx.fillStyle='#f4f7fb';ctx.fillRect(goal.x,goal.y,7,250);ctx.fillStyle='#ffdc4f';ctx.beginPath();ctx.moveTo(goal.x+7,goal.y+4);ctx.lineTo(goal.x+76,goal.y+25);ctx.lineTo(goal.x+7,goal.y+48);ctx.fill();
     // Moedas
-    for(const c of coins)if(!c.taken){const wobble=Math.sin(performance.now()/180+c.phase)*3;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.sin(performance.now()/240+c.phase)*.12);if(coinArt.complete&&coinArt.naturalWidth){ctx.drawImage(coinArt,-13,-13-wobble,26,26+wobble*2);}else{ctx.fillStyle='#e99b1d';ctx.beginPath();ctx.ellipse(0,0,9,13+wobble,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0a2';ctx.fillRect(-2,-7,3,12);}ctx.restore();}
+    for(const c of coins)if(!c.taken){const wobble=Math.sin(performance.now()/180+c.phase)*3;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.sin(performance.now()/240+c.phase)*.12);if(coinArt.complete&&coinArt.naturalWidth){ctx.imageSmoothingEnabled=false;ctx.drawImage(coinArt,-12,-12-wobble,24,24+wobble*2);}else{ctx.fillStyle='#e99b1d';ctx.beginPath();ctx.ellipse(0,0,9,13+wobble,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0a2';ctx.fillRect(-2,-7,3,12);}ctx.restore();}
     // Inimigos
-    for(const e of enemies)if(e.alive){if(slimeArt.complete&&slimeArt.naturalWidth){ctx.drawImage(slimeArt,e.x-7,e.y-2,48,42);}else{rounded(e.x,e.y+8,e.w,e.h-8,12,'#7eae4b');ctx.fillStyle='#fff';ctx.fillRect(e.x+8,e.y+14,7,9);ctx.fillRect(e.x+21,e.y+14,7,9);}}
+    for(const e of enemies)if(e.alive){if(slimeArt.complete&&slimeArt.naturalWidth){ctx.imageSmoothingEnabled=false;ctx.drawImage(slimeArt,e.x-5,e.y-2,42,38);}else{rounded(e.x,e.y+8,e.w,e.h-8,12,'#7eae4b');ctx.fillStyle='#fff';ctx.fillRect(e.x+8,e.y+14,7,9);ctx.fillRect(e.x+21,e.y+14,7,9);}}
     // Personagem com arte SVG e espelhamento conforme a direção.
     const blink=player.invulnerable>0&&Math.floor(performance.now()/90)%2===0;
     if(!blink){
       ctx.save();
       if(player.facing<0){ctx.translate(player.x*2+player.w,0);ctx.scale(-1,1);ctx.translate(-player.x,0);}
-      if(heroArt.complete&&heroArt.naturalWidth){ctx.drawImage(heroArt,player.x-9,player.y-13,56,66);}
+      if(heroArt.complete&&heroArt.naturalWidth){ctx.imageSmoothingEnabled=false;ctx.drawImage(heroArt,player.x-2,player.y-9,42,63);}
       else{rounded(player.x+5,player.y+1,25,17,7,'#f4a46c');rounded(player.x+3,player.y+15,29,21,6,'#2568b5');}
       ctx.restore();
     }
