@@ -50,3 +50,30 @@ h1{color:#fff;letter-spacing:.6px}#overlay-text{color:#b8c6df}
 .sound-btn{position:absolute;right:16px;top:15px;width:36px;height:36px;border:1px solid #ffffff35;border-radius:10px;background:#101b36bb;color:#fff;font-size:19px;cursor:pointer;backdrop-filter:blur(8px)}
 .sound-btn.muted{color:#8c9ab3}
 @media(max-width:650px){.game-shell{padding:5px}.stage-wrap{border-radius:12px}.sound-btn{right:8px;top:8px;width:30px;height:30px}.panel{border-radius:16px}}
+
+/* Tema RETRÔ PIXEL ART */
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+body{font-family:'Silkscreen',monospace;background:#101b35;color:#f5edce}
+.game-shell{border:4px solid #f6d78a;border-radius:0;background:#1b2c4b;box-shadow:0 0 0 4px #392c50,0 18px 0 #080f20,0 28px 65px #0009;padding:8px}
+.topbar{height:76px;background:#1b2c4b}
+.brand-icon{border-radius:0;box-shadow:4px 4px 0 #9b642d}
+.brand strong{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:0;color:#ffe69a}
+.brand small{font-family:'Silkscreen',monospace;font-size:8px;color:#b8c9d9;letter-spacing:0}
+.stat{border:2px solid #536c82;border-radius:0;background:#14233d;min-width:76px}
+.stat span{font-family:'Silkscreen',monospace;font-size:8px;letter-spacing:0;color:#b7c9d8}
+.stat strong{font-family:'Silkscreen',monospace;font-size:15px;color:#ffe69a}
+.stage-wrap{border:3px solid #f6d78a;border-radius:0;box-shadow:5px 5px 0 #091326}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.level-label,.sound-btn{border:2px solid #f6d78a;border-radius:0;background:#172744;color:#ffe69a;font-family:'Silkscreen',monospace;backdrop-filter:none}
+.overlay{background:#101b35a8;backdrop-filter:none}
+.panel{border:4px solid #f6d78a;border-radius:0;background:#1b2c4b;box-shadow:8px 8px 0 #090f20}
+.panel-mark{border:3px solid #9b642d;border-radius:0;box-shadow:4px 4px 0 #090f20}
+.eyebrow,.hint{font-family:'Silkscreen',monospace;letter-spacing:0}
+h1{font-family:'Silkscreen',monospace;font-size:clamp(17px,3vw,24px);line-height:1.4;color:#ffe69a}
+#overlay-text{font-family:'Silkscreen',monospace;font-size:10px;line-height:1.8;color:#d5e2ef}
+#start-btn{font-family:'Silkscreen',monospace;font-size:11px;border:3px solid #fff0b8;border-radius:0;box-shadow:4px 4px 0 #8c531e;background:#eeb84e}
+.controls{background:#1b2c4b}
+.desktop-help,.footer-note{font-family:'Silkscreen',monospace;font-size:8px;letter-spacing:0;color:#c4d2e2}
+.desktop-help span,.mobile-controls button{border:2px solid #71879c;border-radius:0;background:#14233d;color:#ffe69a;box-shadow:3px 3px 0 #080f20;font-family:'Silkscreen',monospace}
+.mobile-controls button{font-size:16px}
+@media(max-width:650px){.topbar{height:68px}.brand strong{font-size:9px}.brand small{font-size:7px}.stat{min-width:48px;padding:5px 4px}.stat span{font-size:6px}.stat strong{font-size:11px}.panel{padding:15px}.footer-note{font-size:6px}}
