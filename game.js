@@ -16,7 +16,11 @@
   let running = false, camera = 0, score = 0, lives = 3, collected = 0;
   let lastTime = 0, jumpQueued = false, worldWidth = 3400, soundEnabled = true, audioContext = null, elapsed = 0;
   const gravity = 1900;
-  const player = { x:75, y:350, w:34, h:46, vx:0, vy:0, grounded:false, invulnerable:0, facing:1 };
+  // Recursos gráficos externos ao código: SVGs leves guardados na pasta assets.
+  const heroArt = new Image(); heroArt.src = 'assets/personagens/heroi.svg';
+  const slimeArt = new Image(); slimeArt.src = 'assets/inimigos/slime.svg';
+  const coinArt = new Image(); coinArt.src = 'assets/itens/moeda.svg';
+  const player = { x:75, y:350, w:38, h:48, vx:0, vy:0, grounded:false, invulnerable:0, facing:1 };
   let platforms = [], coins = [], enemies = [], particles = [], goal = {x:3250,y:220,w:22,h:240};
 
   function buildWorld() {
@@ -149,17 +153,16 @@
     // Bandeira de chegada
     ctx.fillStyle='#f4f7fb';ctx.fillRect(goal.x,goal.y,7,250);ctx.fillStyle='#ffdc4f';ctx.beginPath();ctx.moveTo(goal.x+7,goal.y+4);ctx.lineTo(goal.x+76,goal.y+25);ctx.lineTo(goal.x+7,goal.y+48);ctx.fill();
     // Moedas
-    for(const c of coins)if(!c.taken){const wobble=Math.sin(performance.now()/180+c.phase)*3;ctx.fillStyle='#e99b1d';ctx.beginPath();ctx.ellipse(c.x,c.y,9,13+wobble,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0a2';ctx.fillRect(c.x-2,c.y-7,3,12);}
+    for(const c of coins)if(!c.taken){const wobble=Math.sin(performance.now()/180+c.phase)*3;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.sin(performance.now()/240+c.phase)*.12);if(coinArt.complete&&coinArt.naturalWidth){ctx.drawImage(coinArt,-13,-13-wobble,26,26+wobble*2);}else{ctx.fillStyle='#e99b1d';ctx.beginPath();ctx.ellipse(0,0,9,13+wobble,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0a2';ctx.fillRect(-2,-7,3,12);}ctx.restore();}
     // Inimigos
-    for(const e of enemies)if(e.alive){rounded(e.x,e.y+8,e.w,e.h-8,12,'#7eae4b');ctx.fillStyle='#a7d66a';ctx.beginPath();ctx.arc(e.x+17,e.y+15,14,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(e.x+8,e.y+14,7,9);ctx.fillRect(e.x+21,e.y+14,7,9);ctx.fillStyle='#263b35';ctx.fillRect(e.x+11,e.y+17,3,4);ctx.fillRect(e.x+23,e.y+17,3,4);ctx.fillStyle='#68452f';ctx.fillRect(e.x+5,e.y+37,10,4);ctx.fillRect(e.x+21,e.y+37,10,4);}
-    // Personagem original
+    for(const e of enemies)if(e.alive){if(slimeArt.complete&&slimeArt.naturalWidth){ctx.drawImage(slimeArt,e.x-7,e.y-2,48,42);}else{rounded(e.x,e.y+8,e.w,e.h-8,12,'#7eae4b');ctx.fillStyle='#fff';ctx.fillRect(e.x+8,e.y+14,7,9);ctx.fillRect(e.x+21,e.y+14,7,9);}}
+    // Personagem com arte SVG e espelhamento conforme a direção.
     const blink=player.invulnerable>0&&Math.floor(performance.now()/90)%2===0;
     if(!blink){
-      const x=player.x,y=player.y;ctx.save();if(player.facing<0){ctx.translate(x*2+player.w,0);ctx.scale(-1,1);ctx.translate(-x,0);}
-      rounded(x+5,y+1,25,17,7,'#f4a46c');rounded(x+3,y+15,29,21,6,'#2568b5');
-      ctx.fillStyle='#ffe0b8';ctx.fillRect(x+8,y+8,19,9);ctx.fillStyle='#26394b';ctx.fillRect(x+21,y+9,3,4);
-      rounded(x+3,y+34,12,12,4,'#4a3155');rounded(x+19,y+34,12,12,4,'#4a3155');
-      rounded(x+2,y+3,30,8,4,'#e84e4e');ctx.fillStyle='#fff';ctx.fillRect(x+14,y+4,5,3);
+      ctx.save();
+      if(player.facing<0){ctx.translate(player.x*2+player.w,0);ctx.scale(-1,1);ctx.translate(-player.x,0);}
+      if(heroArt.complete&&heroArt.naturalWidth){ctx.drawImage(heroArt,player.x-9,player.y-13,56,66);}
+      else{rounded(player.x+5,player.y+1,25,17,7,'#f4a46c');rounded(player.x+3,player.y+15,29,21,6,'#2568b5');}
       ctx.restore();
     }
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/.55);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);ctx.globalAlpha=1;}
