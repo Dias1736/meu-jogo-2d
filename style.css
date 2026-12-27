@@ -25,3 +25,28 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:9px 0;color:#173e67}
 .desktop-help span{display:inline-block;padding:5px 8px;margin:0 5px 0 12px;border-radius:6px;background:#eaf2fa;color:#315c82}
 .mobile-controls{display:none;gap:9px}.mobile-controls button{width:48px;height:42px;border:0;border-radius:11px;background:#eaf3fb;color:#1d4c78;font-size:20px;font-weight:900;box-shadow:0 3px #c5d8e8;touch-action:none}
 @media(max-width:650px){body{padding:8px}.game-shell{border-width:3px;border-radius:16px}.topbar{height:67px;padding:0 12px}.brand-icon{width:35px;height:35px}.brand strong{font-size:12px}.brand small{font-size:9px}.stats{gap:5px}.stat{min-width:48px;padding:6px 7px}.stat span{font-size:8px}.stat strong{font-size:16px}.controls{padding:9px 12px;min-height:58px}.desktop-help{display:none}.mobile-controls{display:flex}.footer-note{font-size:8px;text-align:right}.panel{padding:18px}.hint{font-size:9px}}
+
+/* Redesign visual: identidade noturna, painel premium e interface responsiva */
+body{background:radial-gradient(ellipse at 50% -20%,#304e80 0,#182b50 43%,#0c1429 100%);color:#f4f7ff}
+.game-shell{padding:10px;border:1px solid #ffffff22;border-radius:25px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);box-shadow:0 30px 90px #03091699,0 0 0 1px #ffffff08;backdrop-filter:blur(12px)}
+.topbar{background:transparent}
+.brand-icon{background:linear-gradient(145deg,#ffe58d,#f8ad3e);color:#704516;box-shadow:0 5px 18px #f9bb4c55,inset 0 1px #fff9}
+.brand strong{color:#f4f7ff}.brand small{color:#8295b8}.brand strong:after{content:"";display:none}
+.stat{border:1px solid #ffffff12;background:#ffffff0b}.stat span{color:#8fa1c2}.stat strong{color:#fff}
+.stage-wrap{border:1px solid #ffffff30;border-radius:17px;box-shadow:0 12px 35px #050c1d66}
+.level-label{display:flex;align-items:center;gap:8px;border:1px solid #ffffff25;background:#101b36bb;color:#fff;backdrop-filter:blur(8px)}
+.level-label span{color:#ffd66b}.live-dot{width:7px;height:7px;border-radius:50%;background:#83f0a8;box-shadow:0 0 10px #83f0a8}
+.overlay{background:linear-gradient(110deg,#09152eaa,#111d38a1);backdrop-filter:blur(5px)}
+.panel{border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#24395fef,#152443f5);box-shadow:0 24px 65px #050b1c99,inset 0 1px #ffffff26}
+.panel-mark{width:58px;height:58px;margin:0 auto 10px;display:grid;place-items:center;border:1px solid #ffda7a66;border-radius:18px;background:linear-gradient(145deg,#ffe58c,#f5a936);color:#754814;font-size:34px;box-shadow:0 0 35px #ffc45a55}
+.eyebrow{color:#a9c9f5;font-size:9px;letter-spacing:2px}
+h1{color:#fff;letter-spacing:.6px}#overlay-text{color:#b8c6df}
+#start-btn{border-radius:11px;background:linear-gradient(180deg,#ffe58b,#ffbd4b);color:#54330c;box-shadow:0 5px 0 #c9822c,0 9px 22px #ffbd4b33;transition:transform .15s,filter .15s}
+#start-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.hint{color:#9eacc9}
+.controls{background:transparent}.desktop-help,.footer-note{color:#9aaac7}
+.desktop-help span{border:1px solid #ffffff1d;background:#ffffff0c;color:#dce7fa}
+.mobile-controls button{border:1px solid #ffffff2b;background:linear-gradient(145deg,#30466c,#1a2c4d);color:#fff;box-shadow:0 4px 0 #0c1830}
+.sound-btn{position:absolute;right:16px;top:15px;width:36px;height:36px;border:1px solid #ffffff35;border-radius:10px;background:#101b36bb;color:#fff;font-size:19px;cursor:pointer;backdrop-filter:blur(8px)}
+.sound-btn.muted{color:#8c9ab3}
+@media(max-width:650px){.game-shell{padding:5px}.stage-wrap{border-radius:12px}.sound-btn{right:8px;top:8px;width:30px;height:30px}.panel{border-radius:16px}}
